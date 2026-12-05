@@ -6,7 +6,6 @@
 
 const AUDIT_CONFIG = {
   AUDIT_FOLDER_ID: "1DWD4Nj5x_KEeMDZk3Rgl5oIMYr_xZDng",
-  MASTER_TEMPLATE_ID: "15fvsPXQi07M0F_HZhbqXyTRSijmXdLL6xqr6iADb07Y",
   LOG_SHEET_ID: "1VQUrCVsn97iGlO_lQoK_HHDQqneKDgPN7udZRJWRW-U",
   LOG_SHEET_NAME: "Audit Requests",
   ADMIN_EMAIL: "adam@primelocalgrowth.com",
@@ -77,12 +76,21 @@ function doPost(e) {
 }
 
 function createAuditDocument(lead) {
-  const templateDoc = DriveApp.getFileById(AUDIT_CONFIG.MASTER_TEMPLATE_ID);
   const folder = DriveApp.getFolderById(AUDIT_CONFIG.AUDIT_FOLDER_ID);
   const docName = 'Research pending - ' + buildAuditDocName(lead);
-  const newFile = templateDoc.makeCopy(docName, folder);
-  const newDoc = DocumentApp.openById(newFile.getId());
+  const newDoc = DocumentApp.create(docName);
+  const newFile = DriveApp.getFileById(newDoc.getId());
+  newFile.moveTo(folder);
   const body = newDoc.getBody();
+  body.appendParagraph('Prime Local Growth | Visibility Audit - Research Pending');
+  body.appendParagraph('Internal working document. Intake details are supplied by the requester. No rankings, competitors, or results have been verified. Do not deliver as a completed audit.');
+  body.appendParagraph('Contact: {{Full Name}} | {{Email}} | {{Phone}}');
+  body.appendParagraph('Business: {{Business Name}} | {{Business Type}} | {{City}}');
+  body.appendParagraph('Website: {{Website}}');
+  body.appendParagraph('Main service: {{Main Service}} | Niche: {{Niche}}');
+  body.appendParagraph('Owner concern: {{Visibility Concern}}');
+  body.appendParagraph('Received: {{Submitted At}} | Page: {{Page URL}}');
+  ['Search visibility: record query, location, date and evidence', 'Listing accuracy and review history: verify against source', 'Competitor comparison: document evidence, not assumptions', 'Three recommended fixes: prioritize after research', 'Limitations and owner review before delivery'].forEach(section => body.appendParagraph(section + '\nResearch pending.'));
 
   const replacements = {
     "{{First Name}}": lead.firstName,

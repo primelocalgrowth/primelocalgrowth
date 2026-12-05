@@ -138,10 +138,8 @@ function trackClick(event) {
 function trackForms() {
   document.querySelectorAll('[data-score-form]').forEach(form => {
     form.addEventListener('submit', () => {
-      const formData = new FormData(form);
       window.plgTrack('visibility_score_submit', {
-        business_name: formData.get('businessName') || document.querySelector('#score-business')?.value || '',
-        city: formData.get('city') || document.querySelector('#score-city')?.value || ''
+        form_name: form.getAttribute('data-form-name') || 'visibility_scorecard'
       });
     });
   });

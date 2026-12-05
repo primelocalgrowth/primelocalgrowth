@@ -1,7 +1,7 @@
 /**
  * Stripe Webhook Handler
  * Fires on: checkout.session.completed, invoice.paid
- * Actions: transactional onboarding email + Google Sheets status update.
+ * Actions: durable payment evidence; approved scopes drive manual onboarding drafts.
  * Beehiiv is intentionally excluded because payment is not newsletter consent.
  *
  * Setup in Vercel env:
@@ -11,8 +11,7 @@
  *   GOOGLE_SHEETS_WEBHOOK_URL
  */
 
-import { sendCustomerWelcome, sendOnboardingChecklist, escapeHtml } from './utils/email.js';
-import { planFromAmount } from '../shared/pricing.mjs';
+import { escapeHtml } from './utils/email.js';
 
 export const config = { api: { bodyParser: false } };
 
@@ -57,75 +56,43 @@ async function handleCheckoutComplete(session, eventId) {
   if (session.payment_status !== 'paid') return;
   const email = session.customer_details?.email || session.customer_email;
   const name = session.customer_details?.name || '';
-  const productId = session.metadata?.product_id || 'sprint';
-  const plan = session.metadata?.plan || getPlanFromAmount(session.amount_total);
 
-  if (!email) {
-    console.warn('checkout.session.completed: no customer email found');
-    return;
-  }
-
-  const customer = { email, name };
-
-  await updateSheetsToActive(email, name, plan, session.payment_intent || eventId, eventId);
-
-  const followUps = await Promise.allSettled([
-    sendCustomerWelcome(customer, productId),
-    sendOnboardingChecklist(customer, productId),
-    notifyAdamOfNewClient(customer, plan, session.amount_total),
-  ]);
-  logRejectedFollowUps(followUps, eventId);
+  const invoiceId = typeof session.invoice === 'string' ? session.invoice : session.invoice?.id;
+  await recordPayment(email, name, invoiceId || session.id, eventId, session.amount_total, session.currency, session.metadata || {}, session.mode === 'subscription' ? 'subscription_checkout' : 'checkout');
 }
 
-// Emailed Stripe invoices don't emit checkout.session.completed, so the
-// invoice-first sales motion (free audit → email → invoice) onboards here.
-// Renewals and Checkout subscriptions also emit invoice.paid. Checkout already
-// onboards through checkout.session.completed, so only manual invoices run here.
+// Renewals record payment evidence but never restart onboarding. The Apps Script
+// consumer deduplicates Checkout and invoice events by the invoice resource ID.
 async function handleInvoicePaid(invoice, eventId) {
-  const reason = invoice.billing_reason;
-  if (reason !== 'manual') return;
-
   const email = invoice.customer_email;
   const name = invoice.customer_name || '';
-  if (!email) {
-    console.warn('invoice.paid: no customer email found');
-    return;
-  }
-
-  const plan = invoice.metadata?.plan || getPlanFromAmount(invoice.amount_paid);
-  const productId = invoice.metadata?.product_id || 'sprint';
-  const customer = { email, name };
-
-  await updateSheetsToActive(email, name, plan, invoice.id || eventId, eventId);
-
-  const followUps = await Promise.allSettled([
-    sendCustomerWelcome(customer, productId),
-    sendOnboardingChecklist(customer, productId),
-    notifyAdamOfNewClient(customer, plan, invoice.amount_paid),
-  ]);
-  logRejectedFollowUps(followUps, eventId);
+  await recordPayment(email, name, invoice.id, eventId, invoice.amount_paid, invoice.currency, invoice.metadata || {}, invoice.billing_reason || 'unknown');
 }
 
-async function updateSheetsToActive(email, name, plan, paymentId, eventId) {
+async function recordPayment(email, name, paymentId, eventId, amountPaid, currency, metadata, billingReason) {
+  if (!paymentId || !eventId || !Number.isSafeInteger(amountPaid) || amountPaid < 0 || !/^[a-z]{3}$/.test(currency || '')) throw new Error('Invalid payment evidence');
   const webhookUrl = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
   if (!webhookUrl) throw new Error('GOOGLE_SHEETS_WEBHOOK_URL is not configured');
 
   const res = await fetch(webhookUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(20000),
     body: JSON.stringify({
-      action: 'update_status',
+      action: 'record_payment',
       email,
       name,
-      leadStatus: 'Active Client',
-      status: 'Active',
-      plan,
-      startDate: new Date().toISOString().split('T')[0],
-      onboardingStep: 1,
       paymentId,
       eventId,
-      lastPaymentAt: new Date().toISOString(),
+      amountPaid,
+      currency,
+      billingReason,
+      scopeId: metadata.scope_id || '',
+      scopeVersion: metadata.scope_version || '',
+      productId: metadata.product_id || '',
+      clientId: metadata.client_id || '',
+      approvalReference: metadata.approval_reference || '',
+      paidAt: new Date().toISOString(),
       source: 'stripe-webhook'
     })
   });
@@ -133,7 +100,7 @@ async function updateSheetsToActive(email, name, plan, paymentId, eventId) {
   const text = await res.text();
   let result = {};
   try { result = text ? JSON.parse(text) : {}; } catch { result = {}; }
-  if (!res.ok || result?.success !== true) {
+  if (!res.ok || result?.success !== true || result.action !== 'record_payment') {
     throw new Error(`Sheets update failed: HTTP ${res.status}; missing success acknowledgement`);
   }
 }
@@ -175,9 +142,6 @@ async function notifyAdamOfNewClient(customer, plan, amountTotal) {
 
 // Delegates to the shared pricing source so plan names can never drift from
 // what the site advertises. Fallback only: an explicit metadata.plan wins.
-function getPlanFromAmount(amountTotal) {
-  return planFromAmount(amountTotal);
-}
 
 async function getRawBody(req) {
   return new Promise((resolve, reject) => {
@@ -201,7 +165,7 @@ async function verifyStripeWebhook(rawBody, sig, secret) {
   const timestamp = parts.t;
   const expectedSig = parts.v1;
 
-  if (!timestamp || !expectedSig) throw new Error('Malformed stripe-signature header');
+  if (!/^\d+$/.test(timestamp || '') || !/^[a-f0-9]{64}$/i.test(expectedSig || '')) throw new Error('Malformed stripe-signature header');
 
   const tolerance = 300; // 5 minutes
   const now = Math.floor(Date.now() / 1000);

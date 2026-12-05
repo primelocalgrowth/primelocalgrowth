@@ -113,6 +113,7 @@ function neutralizeFormula_(value) {
 // THE ENGINE: run daily. Checks replies, then sends due steps under the cap.
 // ---------------------------------------------------------------------------
 function runOutreachSequencer() {
+  return { disabled: true, reason: 'Canonical evidence-led Codex workflow owns manual outreach drafts' };
   // Real people don't cold-email on weekends; weekend sends are also a spam-filter signal.
   const day = new Date().getDay();
   if (day === 0 || day === 6) return;
@@ -449,6 +450,7 @@ function notifyReply_(row, drafted) {
 // Setup / utilities
 // ---------------------------------------------------------------------------
 function setupOutreachTriggers() {
+  return { disabled: true, reason: 'Do not install a second outreach scheduler' };
   ensureSequencerColumns(getOrCreateSheet());
   ScriptApp.getProjectTriggers().forEach(t => {
     if (t.getHandlerFunction() === 'runOutreachSequencer') ScriptApp.deleteTrigger(t);

@@ -20,7 +20,7 @@ function doPost(e) {
 
   const lock = LockService.getScriptLock();
 
-  if (!lock.tryLock(30000)) {
+  if (!lock.tryLock(1000)) {
     return jsonResponse({
       success: false,
       error: "Audit system is busy. Try again."
@@ -41,11 +41,22 @@ function doPost(e) {
       });
     }
 
+    const journal = reserveAuditRequest_(lead.submissionId);
+    if (journal.previous) {
+      if (journal.previous.state === 'CREATED') return jsonResponse({ success: true, duplicate: true, auditUrl: journal.previous.auditUrl, auditId: journal.previous.auditId });
+      return jsonResponse({ success: false, error: 'Interrupted audit requires manual reconciliation; not creating a duplicate.' });
+    }
     const auditFile = createAuditDocument(lead);
+    journal.sheet.getRange(journal.row, 5).setValue(JSON.stringify({ state: 'CREATED', auditUrl: auditFile.getUrl(), auditId: auditFile.getId(), notification: 'PENDING' }));
+    SpreadsheetApp.flush();
 
     logAuditRequest(lead, auditFile.getUrl(), "Created", "");
 
-    notifyAdmin(lead, auditFile);
+    try {
+      const draft = notifyAdmin(lead, auditFile);
+      journal.sheet.getRange(journal.row, 5).setValue(JSON.stringify({ state: 'CREATED', auditUrl: auditFile.getUrl(), auditId: auditFile.getId(), notification: 'DRAFT', draftId: draft.getId() }));
+      SpreadsheetApp.flush();
+    } catch { console.error('Audit exists; internal draft notification needs review'); }
 
     return jsonResponse({
       success: true,
@@ -68,7 +79,7 @@ function doPost(e) {
 function createAuditDocument(lead) {
   const templateDoc = DriveApp.getFileById(AUDIT_CONFIG.MASTER_TEMPLATE_ID);
   const folder = DriveApp.getFolderById(AUDIT_CONFIG.AUDIT_FOLDER_ID);
-  const docName = buildAuditDocName(lead);
+  const docName = 'Research pending - ' + buildAuditDocName(lead);
   const newFile = templateDoc.makeCopy(docName, folder);
   const newDoc = DocumentApp.openById(newFile.getId());
   const body = newDoc.getBody();
@@ -101,12 +112,13 @@ function createAuditDocument(lead) {
 function normalizeAuditLead(payload) {
   const name = clean(payload.name || payload.contactName || "New Lead");
   const firstName = clean(payload.firstName || name.split(/\s+/)[0] || "Lead");
-  const businessName = clean(payload.businessName || payload.business_name || "Unknown Business");
+  const businessName = clean(payload.businessName || payload.business_name);
   const businessType = clean(payload.businessType || payload.business_type || payload.bizType || "Local Business");
   const mainService = clean(payload.mainService || payload.main_service);
   const niche = clean(payload.niche || mainService || businessType);
 
   return {
+    submissionId: clean(payload.submissionId || payload.submission_id),
     name,
     firstName,
     email: clean(payload.email).toLowerCase(),
@@ -146,7 +158,7 @@ function notifyAdmin(lead, auditFile) {
     `Audit draft: ${auditFile.getUrl()}`
   ].join("\n");
 
-  GmailApp.sendEmail(AUDIT_CONFIG.ADMIN_EMAIL, subject, body, {
+  return GmailApp.createDraft(AUDIT_CONFIG.ADMIN_EMAIL, subject, body, {
     name: AUDIT_CONFIG.COMPANY,
     replyTo: lead.email
   });
@@ -221,6 +233,21 @@ function parsePayload(e) {
 
 function clean(value) {
   return String(value || "").trim();
+}
+
+function reserveAuditRequest_(submissionId) {
+  if (!/^[a-f0-9]{24}$/i.test(submissionId)) throw new Error('Stable submission identity required');
+  const ss = SpreadsheetApp.openById(AUDIT_CONFIG.LOG_SHEET_ID);
+  let sheet = ss.getSheetByName('Event Log');
+  if (!sheet) { sheet = ss.insertSheet('Event Log'); sheet.appendRow(['Received At', 'Event ID', 'Type', 'Email', 'Result']); }
+  const key = 'audit:' + submissionId;
+  if (sheet.getLastRow() > 1) {
+    const found = sheet.getRange(2, 2, sheet.getLastRow() - 1, 1).createTextFinder(key).matchEntireCell(true).findNext();
+    if (found) return { previous: JSON.parse(sheet.getRange(found.getRow(), 5).getValue()) };
+  }
+  sheet.appendRow([new Date(), key, 'audit', '', JSON.stringify({ state: 'CREATING-REVIEW-IF-INTERRUPTED' })]);
+  SpreadsheetApp.flush();
+  return { sheet, row: sheet.getLastRow() };
 }
 
 function neutralizeSheetFormula(value) {

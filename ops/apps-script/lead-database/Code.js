@@ -37,7 +37,7 @@ const PLG_CONFIG = {
   SALES_OWNER: "Adam",
   NEW_LEAD_ALERT_ENABLED: false,  // website (Resend) already alerts Adam; true = also send scored alert
   LEAD_AUTOREPLY_ENABLED: false,  // website (Resend) already sends the prospect confirmation
-  SEND_WELCOME_ON_ACTIVATION: true,
+  SEND_WELCOME_ON_ACTIVATION: false,
   DEDUPE_WINDOW_SECONDS: 600
 };
 
@@ -72,6 +72,11 @@ function doPost(e) {
     const payload = parsePayload(e);
     const action = clean(payload.action).toLowerCase();
     const ss = getPLGSpreadsheet();
+
+    if (action === 'record_payment') {
+      const payment = processPaymentEvidence(payload);
+      return jsonResponse({ success: true, action: 'record_payment', duplicate: payment.duplicate, result: payment.result });
+    }
 
     if (action === "update_status") {
       const eventId = getEventId(payload, "status");
@@ -163,6 +168,12 @@ function recordEvent(ss, eventId, type, email, result) {
 /* ======================= DAILY ONBOARDING ======================= */
 
 function runOnboardingSequence() {
+  // Legacy trigger name retained; payment and scope evidence now drive drafts.
+  return prepareApprovedOnboardingDrafts();
+}
+
+function legacyOnboardingSequenceDisabled_() {
+  return;
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) {
     console.log("Onboarding sequence already running. Exiting.");
@@ -541,6 +552,7 @@ ${PLG_CONFIG.WEBSITE}`;
 /* ======================= STRIPE / STATUS UPDATES ======================= */
 
 function applyLeadStatusUpdate(payload) {
+  if (!approvedScope_(payload)) throw new Error('Scope approval required before activation');
   const email = clean(payload.email).toLowerCase();
   if (!email || !isValidEmail(email)) throw new Error("Valid email is required for status update.");
 
@@ -716,11 +728,7 @@ function getNextOnboardingStep(track, currentStep, daysSinceStart) {
 }
 
 function sendOnboardingEmail(step, client) {
-  const content = getOnboardingContent(step, client);
-  GmailApp.sendEmail(client.email, content.subject, content.body, {
-    name: PLG_CONFIG.FROM_NAME,
-    replyTo: PLG_CONFIG.FROM_EMAIL
-  });
+  throw new Error('Legacy automatic onboarding disabled; use approved-scope drafts');
 }
 
 function getOnboardingSubject(step, client) {
@@ -728,6 +736,7 @@ function getOnboardingSubject(step, client) {
 }
 
 function getOnboardingContent(step, c) {
+  throw new Error('Legacy plan-name copy is not approved scope evidence');
   const sig = `\n\nBest,\nAdam Rome\n${PLG_CONFIG.COMPANY}\n${PLG_CONFIG.WEBSITE} | ${PLG_CONFIG.PHONE}`;
   const gbpAccess = `Add ${PLG_CONFIG.FROM_EMAIL} as a Manager on your Google Business Profile. Step-by-step guide:\n${PLG_CONFIG.ACCESS_GUIDE}`;
 
@@ -940,6 +949,7 @@ function onLeadSheetEdit(e) {
 }
 
 function activateClientRow_(ss, sheet, headerMap, rowNum, row) {
+  return { rowNum, welcomeSent: false, reviewRequired: true };
   const get = h => (h in headerMap ? row[headerMap[h]] : "");
   const already = parseSheetDate(get("Start Date")) && (Number(get("Onboarding Step")) || 0) > 0;
   if (already) return { rowNum, skipped: "already onboarding" };
@@ -1066,6 +1076,8 @@ const NURTURE = {
 };
 
 function setupNurtureTrigger() {
+  console.log('Legacy nurture schedule retired; use evidence-led manual drafts');
+  return;
   ScriptApp.getProjectTriggers().forEach(t => {
     if (t.getHandlerFunction() === "runLeadNurture") ScriptApp.deleteTrigger(t);
   });
@@ -1088,6 +1100,8 @@ function isNurtureEligible_(lead, now) {
 }
 
 function runLeadNurture() {
+  console.log('Automatic nurture disabled; Gmail Sent and explicit interest govern follow-up');
+  return;
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) return;
   try {

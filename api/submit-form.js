@@ -146,6 +146,10 @@ export default async function handler(req, res) {
       success: true,
       message: 'Form submitted successfully!',
       redirectUrl: '/thank-you',
+      capture: {
+        degraded: capture.degraded,
+        channels: capture.channels
+      },
       data: { businessName, timestamp, submissionId }
     });
 
@@ -296,7 +300,7 @@ async function triggerAuditGenerator(lead) {
     attribution: lead.attribution,
     submittedAt: lead.timestamp,
     timestamp: lead.timestamp,
-    source: 'Website',
+    source: lead.source || 'Website',
     leadSource: lead.source,
     auditType: /ai-visibility/.test(lead.source || '') ? 'ai-visibility' : 'gbp',
     submissionId: lead.submissionId
@@ -322,7 +326,7 @@ async function appendToGoogleSheets(lead) {
     startDate: '',
     onboardingStep: 0,
     submittedAt: timestamp,
-    source: 'Website',
+    source: lead.source || 'Website',
     timestamp,
     business_name: businessName,
     business_type: businessType,

@@ -64,7 +64,7 @@ addCheck(
   submitForm.includes("leadStatus: 'New Lead'") &&
     submitForm.includes("status: 'Lead'") &&
     submitForm.includes('onboardingStep: 0') &&
-    submitForm.includes("source: 'Website'")
+    submitForm.includes("source: lead.source || 'Website'")
 );
 
 addCheck(
@@ -103,11 +103,11 @@ addCheck(
 );
 
 addCheck(
-  'Paid-client activation is durable and retryable',
-  stripeWebhook.includes("action: 'update_status'") &&
-    stripeWebhook.includes('await updateSheetsToActive') &&
+  'Payment evidence is durable, retryable and separate from activation',
+  stripeWebhook.includes("action: 'record_payment'") &&
+    stripeWebhook.includes('await recordPayment') &&
     stripeWebhook.includes("return res.status(500).json({ error: 'Processing failed' })") &&
-    stripeWebhook.includes('paymentId')
+    stripeWebhook.includes('paymentId') && !stripeWebhook.includes("product_id || 'sprint'")
 );
 
 addCheck(

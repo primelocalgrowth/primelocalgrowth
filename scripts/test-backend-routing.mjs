@@ -86,7 +86,8 @@ try {
 
   const stripeSource = readFileSync(new URL('../api/stripe-webhook.js', import.meta.url), 'utf8');
   assert.ok(!stripeSource.includes('addBeehiivActiveTag'), 'Stripe must not add paying clients to Beehiiv');
-  assert.ok(stripeSource.includes("if (reason !== 'manual') return;"), 'Checkout subscriptions must not be onboarded twice');
+  assert.ok(!stripeSource.includes('sendCustomerWelcome('), 'Payment handler must not start customer onboarding');
+  assert.ok(stripeSource.includes("action: 'record_payment'"), 'All paid invoice events must record payment evidence');
 
   console.log('Backend routing tests passed.');
 } finally {

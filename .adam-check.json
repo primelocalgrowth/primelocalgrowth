@@ -1,0 +1,20 @@
+{
+  "checks": [
+    {
+      "name": "website-verification",
+      "argv": ["npm.cmd", "run", "verify:plg"]
+    },
+    {
+      "name": "backend-reliability",
+      "argv": ["node", "scripts/test-backend-reliability.mjs"]
+    },
+    {
+      "name": "payment-workflow",
+      "argv": ["node", "scripts/test-payment-workflow.mjs"]
+    },
+    {
+      "name": "audit-workflow",
+      "argv": ["node", "scripts/test-audit-workflow.mjs"]
+    }
+  ]
+}

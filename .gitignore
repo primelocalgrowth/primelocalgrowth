@@ -50,3 +50,4 @@ unsubscribes.txt
 cold-email-log.txt
 .vercel
 .astro/
+.env*

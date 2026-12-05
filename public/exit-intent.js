@@ -135,6 +135,7 @@
     }
 
     btn.disabled = true;
+    form.dataset.submissionId ||= crypto.randomUUID();
     btn.textContent = 'Sending…';
     msg.textContent = '';
     msg.className = '';
@@ -145,6 +146,9 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           businessName,
+          submissionId: form.dataset.submissionId,
+          marketingConsent: false,
+          source: 'exit-intent',
           email,
           name: businessName,
           pagePath: location.pathname,
@@ -154,13 +158,14 @@
         })
       });
 
-      if (res.ok) {
+      const result = await res.json();
+      if (res.ok && result?.success === true) {
         msg.textContent = "Got it — you'll hear from Adam within 24 hours.";
         msg.className = 'success';
         btn.textContent = 'Sent!';
         setTimeout(dismiss, 2800);
-        if (typeof gtag !== 'undefined') {
-          gtag('event', 'exit_intent_conversion', { event_category: 'lead', event_label: businessName });
+        if (typeof window.plgTrack === 'function') {
+          window.plgTrack('exit_intent_conversion', { form_name: 'exit_intent' });
         }
       } else {
         throw new Error('Server error');

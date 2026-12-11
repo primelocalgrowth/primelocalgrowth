@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { detectSpam } from '../lib/spam-filter.js';
+import { detectSpam, postedWithoutPage } from '../lib/spam-filter.js';
 
 const flashSale = `This is your official invitation to our exclusive Flash Sale!
 Our most popular luxury-inspired bags and precision watches are currently marked down for the next 24 hours only. View the sale items right now at www.decentgears.com.`;
@@ -21,4 +21,36 @@ assert.equal(detectSpam({ situation: 'We offer lead generation services for cont
 assert.equal(detectSpam({ situation: 'Please help', formAge: 600 }), 'filled_too_fast');
 assert.equal(detectSpam({ businessName: 'Best deals www.spam.example' }), 'link_in_name');
 
-console.log('PASS spam filter: real owner notes pass, flash sales, data-licensing pitches, link dumps and instant posts are dropped.');
+// Dec 2026 spam that got past the filter, taken from the lead sheet
+const familyOffice = `Hi,
+
+My family office is looking for one internet marketing agency to partner with this year, and you came up because you do internet marketing.
+
+Not a pitch, just seeing if it's worth a conversation. Who's the right person to talk to about it?`;
+const privateBacking = `Hey, do you guys still do internet marketing?
+
+We're being really flexible right now on private backing for internet marketing agencies, working capital or a backup line of credit, without giving up any equity.`;
+assert.equal(detectSpam({ situation: familyOffice }), 'sales_pitch');
+assert.equal(detectSpam({ situation: privateBacking }), 'sales_pitch');
+assert.equal(detectSpam({ situation: 'Hey, do you guys still do internet marketing? Who is the right person to talk to?' }), 'sales_pitch');
+assert.equal(detectSpam({ email: 'carolyn.taylor@team.nevinyorke.co', situation: 'Quick question for the owner.' }), 'spam_sender');
+assert.equal(detectSpam({ email: 'virginia.collins@tl.hollowgate.co' }), 'spam_sender');
+assert.equal(detectSpam({ situation: 'I am a freelance designer offering affordable white-label creative support for marketing agencies.' }), 'sales_pitch');
+assert.equal(detectSpam({ situation: 'Using Reddit I use a network of my own accounts to recommend your brand.' }), 'sales_pitch');
+assert.equal(detectSpam({ situation: 'Broadtrade Group invites your quotation for the products in our RFQ.' }), 'sales_pitch');
+assert.equal(detectSpam({ situation: 'The $150,000,000 Jackpot https://telegra.ph/Win-a-jackpot' }), 'sales_pitch');
+assert.equal(detectSpam({ situation: 'Главная задача процедуры безопасно прервать запой' }), 'foreign_script');
+
+// real owners still pass the new rules
+assert.equal(detectSpam({ email: 'willytech@hotmail.com', businessName: 'WillyTech LLC', situation: '' }), '');
+assert.equal(detectSpam({ email: 'owner@riverateam.co', situation: 'We are a family-owned roofing company in Cibolo.' }), '');
+assert.equal(detectSpam({ email: 'levi@coolboyz.net', situation: 'We post in a private Facebook group and get a request for quote now and then, but Google never calls.' }), '');
+assert.equal(detectSpam({ situation: 'Necesito más clientes en Schertz. Mi perfil de Google no aparece.' }), '');
+
+// posts made straight to the API, with no page, are dropped; every real form sends one
+assert.equal(postedWithoutPage({}), true);
+assert.equal(postedWithoutPage({ pagePath: '', pageUrl: '  ' }), true);
+assert.equal(postedWithoutPage({ pagePath: '/free-visibility-audit' }), false);
+assert.equal(postedWithoutPage({ pageUrl: 'https://www.primelocalgrowth.com/contact' }), false);
+
+console.log('PASS spam filter: real owner notes pass, flash sales, data-licensing pitches, link dumps and instant posts, private-backing pitches, agency vendors, scam links and page-less API posts are dropped.');

@@ -45,7 +45,10 @@ try {
     email: 'owner@example.com',
     phone: '2105550100',
     businessName: 'Test Service Co',
-    city: 'Cibolo, TX'
+    city: 'Cibolo, TX',
+    // Every form on the site sends the page it was submitted from.
+    pagePath: '/free-visibility-audit',
+    pageUrl: 'https://www.primelocalgrowth.com/free-visibility-audit'
   };
 
   let res = responseRecorder();
@@ -67,6 +70,13 @@ try {
   await submitHandler(request({ ...baseLead, email: 'bot@example.com', companyWebsite: 'spam.example' }, '203.0.113.12'), res);
   assert.equal(res.statusCode, 200);
   assert.equal(calls.length, 0, 'honeypot submission should not reach any integration');
+
+  calls.length = 0;
+  res = responseRecorder();
+  const { pagePath, pageUrl, ...noPage } = baseLead;
+  await submitHandler(request({ ...noPage, email: 'script@example.com' }, '203.0.113.13'), res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(calls.length, 0, 'a post straight to the API with no page should not reach any integration');
 
   delete process.env.BEEHIIV_API_KEY;
   delete process.env.BEEHIIV_PUBLICATION_ID;

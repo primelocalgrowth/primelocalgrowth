@@ -18,3 +18,9 @@
 ## Verification
 
 Run `npm run verify:plg` for repository checks and `npm run security:closeout` for the full local operator preflight plus repository verification.
+
+## Ownership and handoff
+
+For website changes, start here and follow [the runbook](CODEX_RUNBOOK.md). Check which deployment handles the affected form before editing automation code. The separate prime-local-growth project describes a lead workflow. Verify its connection to the live form before relying on it. Client reporting belongs in dcutz-dashboard.
+
+Record the revision, checks performed, deployment evidence if available, unresolved dependency and next owner in the change summary. Keep client records and credentials out of that summary.

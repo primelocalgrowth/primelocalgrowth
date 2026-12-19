@@ -20,6 +20,9 @@ assert.equal(detectSpam({ situation: 'Need more traffic? We offer SEO and link b
 assert.equal(detectSpam({ situation: 'We offer lead generation services for contractors' }), 'sales_pitch');
 assert.equal(detectSpam({ situation: 'Please help', formAge: 600 }), 'filled_too_fast');
 assert.equal(detectSpam({ businessName: 'Best deals www.spam.example' }), 'link_in_name');
+assert.equal(detectSpam({ businessName: 'Irving Capital', phone: '(518) 201-8296' }), 'blocked_phone');
+assert.equal(detectSpam({ businessName: 'Irving Capital', phone: '' }), 'blocked_business');
+assert.equal(detectSpam({ situation: 'Hello, Broadtrade Group invites your quotation for the products and services in our RFQ. Priority Items: 5, 8, 15, 22 & 25.' }), 'sales_pitch');
 
 // Dec 2026 spam that got past the filter, taken from the lead sheet
 const familyOffice = `Hi,
@@ -53,4 +56,4 @@ assert.equal(postedWithoutPage({ pagePath: '', pageUrl: '  ' }), true);
 assert.equal(postedWithoutPage({ pagePath: '/free-visibility-audit' }), false);
 assert.equal(postedWithoutPage({ pageUrl: 'https://www.primelocalgrowth.com/contact' }), false);
 
-console.log('PASS spam filter: real owner notes pass, flash sales, data-licensing pitches, link dumps and instant posts, private-backing pitches, agency vendors, scam links and page-less API posts are dropped.');
+console.log('PASS spam filter: real owner notes pass, flash sales, data-licensing pitches, link dumps and instant posts, private-backing pitches, agency vendors, scam links, blocked spammers and page-less API posts are dropped.');

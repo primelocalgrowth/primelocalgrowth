@@ -11,7 +11,7 @@
  *   GOOGLE_SHEETS_WEBHOOK_URL
  */
 
-import { escapeHtml } from './utils/email.js';
+import { escapeHtml } from '../lib/email.js';
 
 export const config = { api: { bodyParser: false } };
 
@@ -114,7 +114,7 @@ function logRejectedFollowUps(results, eventId) {
 }
 
 async function notifyAdamOfNewClient(customer, plan, amountTotal) {
-  const { sendEmail } = await import('./utils/email.js');
+  const { sendEmail } = await import('../lib/email.js');
   const dollars = amountTotal ? `$${(amountTotal / 100).toFixed(0)}` : 'unknown amount';
 
   await sendEmail({

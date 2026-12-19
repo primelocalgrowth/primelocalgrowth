@@ -3,7 +3,7 @@
  * Handles: Google Sheets lead capture + Apps Script audit + transactional email.
  * Beehiiv is used only when the lead separately opts in to marketing.
  */
-import { notifyAdamOfLead, sendLeadAutoReply } from './utils/email.js';
+import { notifyAdamOfLead, sendLeadAutoReply } from '../lib/email.js';
 import { isAuditRequest, sendAuditReport } from '../lib/audit-report.js';
 import { detectSpam, postedWithoutPage } from '../lib/spam-filter.js';
 import { createHash, randomUUID } from 'node:crypto';
@@ -81,7 +81,7 @@ export default async function handler(req, res) {
 
     const spamReason = postedWithoutPage({ pagePath, pageUrl })
       ? 'no_page'
-      : detectSpam({ situation, visibilityConcern, name, businessName, email, formAge: req.body.formAge });
+      : detectSpam({ situation, visibilityConcern, name, businessName, email, phone, formAge: req.body.formAge });
     if (spamReason) {
       console.warn(JSON.stringify({ event: 'lead_spam_dropped', requestId, reason: spamReason }));
       return res.status(200).json({ success: true, redirectUrl: '/thank-you' });

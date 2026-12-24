@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="The Local Edge | Free Google Tips for Local Businesses"
+  description="Occasional tips to get your local business found on Google. Free, about a two-minute read, written by Adam Rome of Prime Local Growth."
+  path="/newsletter"
+  ogImage="https://www.primelocalgrowth.com/assets/local-edge-share.png"
+>
+  <meta slot="head" name="robots" content="noindex, nofollow">
+  <section class="page-hero">
+    <div class="wrap tips">
+      <div>
+        <p class="eyebrow">The Local Edge newsletter</p>
+        <h1>Get more calls from Google.</h1>
+        <p class="lead">Occasional tips for local business owners who want to show up when customers search nearby. Free, and about a two-minute read.</p>
+      </div>
+      <div>
+        <form id="newsletterForm" novalidate>
+          <p class="tips-by">
+            <img src="/assets/adam-rome.jpg" alt="Adam Rome" width="48" height="48">
+            <span><b>Adam Rome, founder</b>I write every tip. Hit reply and you reach me.</span>
+          </p>
+          <div class="field">
+            <label for="name">First name</label>
+            <input type="text" id="name" name="name" required maxlength="120" autocomplete="given-name" aria-describedby="tipsError">
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required maxlength="254" autocomplete="email" aria-describedby="tipsError">
+          </div>
+          <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;">
+            <label>Company website <input type="text" id="companyWebsite" name="companyWebsite" tabindex="-1" autocomplete="off"></label>
+          </div>
+          <p class="tips-error" id="tipsError" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Send me the tips</button>
+          <p class="tips-note">An occasional email, only when there is a useful tip. Your info stays private. Unsubscribe with one click. <a href="/privacy">Privacy Policy</a></p>
+        </form>
+        <div class="tips-done" id="successState" role="status" tabindex="-1" hidden>
+          <h2>You're in.</h2>
+          <p>Check your inbox. Your first tip is on its way.</p>
+          <p>Add <strong>adam@primelocalgrowth.com</strong> to your contacts so it doesn't go to spam.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap tips-get">
+      <img src="/assets/photo-owner-call.jpg" alt="Business owner taking a customer call" loading="lazy">
+      <div>
+        <h2>One fix you can make yourself.</h2>
+        <ul class="check-list">
+          <li>One Google listing tip in every email</li>
+          <li>Plain English, no agency jargon</li>
+          <li>Your first one is a 10-minute fix for your Google profile</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    document.getElementById('newsletterForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const btn = document.getElementById('submitBtn');
+      const error = document.getElementById('tipsError');
+      const nameEl = document.getElementById('name');
+      const emailEl = document.getElementById('email');
+      const name = nameEl.value.trim();
+      const email = emailEl.value.trim();
+      const companyWebsite = document.getElementById('companyWebsite').value;
+      const fail = (message, el) => {
+        error.textContent = message;
+        btn.disabled = false;
+        btn.textContent = 'Send me the tips';
+        if (el) el.focus();
+      };
+
+      error.textContent = '';
+      if (!name) return fail('Enter your first name.', nameEl);
+      if (!emailEl.checkValidity()) return fail('Enter a valid email address.', emailEl);
+      btn.disabled = true;
+      btn.textContent = 'Subscribing...';
+
+      try {
+        const res = await fetch('/api/newsletter-subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, companyWebsite })
+        });
+        const data = await res.json();
+        if (!data.success) return fail(data.error || 'Something went wrong. Please try again.');
+        form.hidden = true;
+        const done = document.getElementById('successState');
+        done.hidden = false;
+        done.focus();
+        if (typeof gtag !== 'undefined') gtag('event', 'newsletter_signup', { method: 'newsletter_page' });
+      } catch (err) {
+        fail('We could not send that. Try again or email adam@primelocalgrowth.com.');
+      }
+    });
+  </script>
+</Base>

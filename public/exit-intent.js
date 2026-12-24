@@ -44,7 +44,7 @@
     }
     @keyframes exitFadeIn { from { opacity:0 } to { opacity:1 } }
     #exit-modal {
-      background: #fff; border-radius: 12px;
+      background: #fff; border-radius: 3px;
       padding: 40px 36px 32px;
       max-width: 460px; width: 100%;
       position: relative;
@@ -71,20 +71,20 @@
     }
     #exit-form { display: flex; flex-direction: column; gap: 10px; }
     #exit-form input {
-      border: 1.5px solid #e2e8f0; border-radius: 7px;
+      border: 1.5px solid #e2e8f0; border-radius: 3px;
       padding: 12px 14px; font-size: 15px; color: #0f172a;
       outline: none; transition: border-color 0.15s;
       font-family: inherit;
     }
     #exit-form input:focus { border-color: #0ea5e9; }
     #exit-submit {
-      background: #0ea5e9; color: #fff; border: none;
-      border-radius: 7px; padding: 14px; font-size: 15px;
+      background: #FF9F1C; color: #14342B; border: none;
+      border-radius: 3px; padding: 14px; font-size: 15px;
       font-weight: 700; cursor: pointer; transition: background 0.15s;
       font-family: inherit; margin-top: 2px;
     }
-    #exit-submit:hover { background: #0284c7; }
-    #exit-submit:disabled { background: #93c5fd; cursor: default; }
+    #exit-submit:hover { background: #FFB24A; }
+    #exit-submit:disabled { background: #F2C078; cursor: default; }
     #exit-msg { font-size: 13px; text-align: center; margin: 4px 0 0; min-height: 18px; }
     #exit-msg.success { color: #16a34a; }
     #exit-msg.error   { color: #dc2626; }

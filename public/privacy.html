@@ -8,92 +8,32 @@
   <link rel="canonical" href="https://www.primelocalgrowth.com/privacy">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <script src="/cookie-consent.js"></script>
+  <link rel="stylesheet" href="/fonts/fonts.css">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: 'Inter', sans-serif;
-      background: linear-gradient(135deg, #14342B, #1e2a3a);
-      min-height: 100vh;
-      padding: 60px 20px;
-      color: #BFD2C7;
-    }
-    .container {
-      max-width: 760px;
-      margin: 0 auto;
-      background: rgba(15, 20, 25, 0.8);
-      padding: 60px 50px;
-      border-radius: 12px;
-      border: 1px solid rgba(245, 158, 11, 0.2);
-    }
-    .brand {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: #E88A00;
-      margin-bottom: 12px;
-    }
-    h1 {
-      font-family: 'Poppins', sans-serif;
-      font-size: 32px;
-      color: #fff;
-      margin-bottom: 8px;
-    }
-    .updated {
-      font-size: 13px;
-      color: #8899b0;
-      margin-bottom: 40px;
-      padding-bottom: 30px;
-      border-bottom: 1px solid rgba(245, 158, 11, 0.15);
-    }
-    h2 {
-      font-size: 16px;
-      font-weight: 600;
-      color: #E88A00;
-      margin: 32px 0 10px;
-    }
-    p {
-      font-size: 15px;
-      line-height: 1.8;
-      margin-bottom: 14px;
-      color: #BFD2C7;
-    }
-    ul {
-      margin: 0 0 14px 20px;
-    }
-    ul li {
-      font-size: 15px;
-      line-height: 1.8;
-      color: #BFD2C7;
-      margin-bottom: 6px;
-    }
-    a {
-      color: #E88A00;
-      text-decoration: none;
-      font-weight: 600;
-    }
-    a:hover { text-decoration: underline; }
-    .back-link {
-      display: inline-block;
-      margin-top: 40px;
-      padding-top: 30px;
-      border-top: 1px solid rgba(245, 158, 11, 0.15);
-      width: 100%;
-      font-size: 14px;
-      color: #8899b0;
-    }
-    @media (max-width: 640px) {
-      .container { padding: 40px 24px; }
-      h1 { font-size: 26px; }
-    }
+    body { font-family: 'Public Sans', system-ui, sans-serif; background: #F4F1E8; color: #14342B; padding: 0 20px 80px; -webkit-font-smoothing: antialiased; }
+    .skip-link { position: absolute; left: 16px; top: -60px; background: #14342B; color: #fff; padding: 10px 14px; }
+    .skip-link:focus { top: 16px; }
+    .container { max-width: 720px; margin: 0 auto; }
+    .brand { margin: 0 0 56px; padding: 16px 0; border-bottom: 1px solid rgba(20, 52, 43, 0.16); }
+    .brand a { display: inline-flex; align-items: center; gap: 10px; color: #14342B; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
+    h1 { font-family: 'Newsreader', Georgia, serif; font-weight: 500; font-size: clamp(40px, 6vw, 60px); line-height: 1; letter-spacing: -0.022em; margin-bottom: 16px; }
+    .updated { font-size: 15px; color: #4E5F56; margin-bottom: 40px; padding-bottom: 28px; border-bottom: 1px solid rgba(20, 52, 43, 0.16); }
+    h2 { font-family: 'Newsreader', Georgia, serif; font-weight: 500; font-size: 26px; line-height: 1.2; margin: 40px 0 12px; }
+    p { font-size: 17px; line-height: 1.65; margin-bottom: 16px; color: #1E4A3D; }
+    ul, ol { margin: 0 0 16px 22px; }
+    li { font-size: 17px; line-height: 1.65; color: #1E4A3D; margin-bottom: 6px; }
+    a { color: #8A4B00; font-weight: 600; text-underline-offset: 4px; }
+    a:focus-visible { outline: 2px solid #14342B; outline-offset: 3px; }
+    .back-link { display: block; margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(20, 52, 43, 0.16); font-size: 16px; }
   </style>
   <script defer src="/site-analytics.js"></script>
   <script defer src="/vercel-insights.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="container">
-    <p class="brand">Prime Local Growth</p>
+  <main id="main" class="container">
+    <p class="brand"><a href="/"><svg width="30" height="35" viewBox="0 0 40 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20 1C9.5 1 1.5 9 1.5 19.2 1.5 31.5 20 45 20 45s18.5-13.5 18.5-25.8C38.5 9 30.5 1 20 1Z" fill="#14342B"/><path d="M11 26.5 17 19l4.5 4L28 14" stroke="#FF9F1C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M23.5 13.5H28.5V18.5" stroke="#FF9F1C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Prime Local Growth</a></p>
     <h1>Privacy Policy</h1>
     <p class="updated">Last updated: June 20, 2026</p>
 
@@ -128,12 +68,12 @@
     <h2>Third-Party Services</h2>
     <p>We use the following third-party services to operate our business. Each operates under its own privacy policy:</p>
     <ul>
-      <li><strong style="color:#fff;">Beehiiv</strong>, email newsletter platform (<a href="https://www.beehiiv.com/privacy" target="_blank" rel="noopener">privacy policy</a>)</li>
-      <li><strong style="color:#fff;">Resend</strong>, transactional email delivery (<a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener">privacy policy</a>)</li>
-      <li><strong style="color:#fff;">Stripe</strong>, payment processing. We do not store your payment card data; it is handled directly by Stripe (<a href="https://stripe.com/privacy" target="_blank" rel="noopener">privacy policy</a>)</li>
-      <li><strong style="color:#fff;">Google Sheets</strong>, lead data storage (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>)</li>
-      <li><strong style="color:#fff;">Vercel</strong>, website hosting and analytics (<a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener">privacy policy</a>)</li>
-      <li><strong style="color:#fff;">Google Analytics (GA4)</strong>, website usage analytics, loaded only with your consent (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>)</li>
+      <li><strong>Beehiiv</strong>, email newsletter platform (<a href="https://www.beehiiv.com/privacy" target="_blank" rel="noopener">privacy policy</a>)</li>
+      <li><strong>Resend</strong>, transactional email delivery (<a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener">privacy policy</a>)</li>
+      <li><strong>Stripe</strong>, payment processing. We do not store your payment card data; it is handled directly by Stripe (<a href="https://stripe.com/privacy" target="_blank" rel="noopener">privacy policy</a>)</li>
+      <li><strong>Google Sheets</strong>, lead data storage (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>)</li>
+      <li><strong>Vercel</strong>, website hosting and analytics (<a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener">privacy policy</a>)</li>
+      <li><strong>Google Analytics (GA4)</strong>, website usage analytics, loaded only with your consent (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>)</li>
     </ul>
 
     <h2>Cookies and Analytics</h2>
@@ -171,6 +111,6 @@
     </p>
 
     <span class="back-link"><a href="/">← Back to Home</a></span>
-  </div>
+  </main>
 </body>
 </html>

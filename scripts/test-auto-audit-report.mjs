@@ -89,7 +89,7 @@ const competitors = [
     assert.ok(!body.includes('—'), 'no em dashes');
     assert.ok(!/\b(best|top rated|guarantee[ds]?)\b|#1\b/i.test(body.replace(/not a guarantee of ranking/gi, '')), 'no ranking promises');
   }
-  assert.ok(text.includes('Google; Google + Social; and Full Growth'), 'names the three monthly plans');
+  assert.ok(text.includes('Google; Google + Growth & AI Visibility; and Full Growth'), 'names the three monthly plans');
   assert.ok(text.includes('no setup fee and no contract'), 'states the no setup fee, no contract terms');
   for (const body of [html, text]) {
     assert.ok(!/\$\d/.test(body), 'no prices in the audit email; the quote comes by reply');

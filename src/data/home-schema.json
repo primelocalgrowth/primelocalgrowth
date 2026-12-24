@@ -66,7 +66,7 @@
           "name": "What does this cost?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "There are three monthly packages: Google; Google + Social; and Full Growth, which adds a website upgrade and analytics. Every package is month to month, with no setup fee and no contract. Your free audit shows which package fits, and you get the price in writing before any work starts."
+            "text": "There are three monthly packages: Google; Google + Growth & AI Visibility; and Full Growth, which adds a website upgrade and analytics. Every package is month to month, with no setup fee and no contract. Your free audit shows which package fits, and you get the price in writing before any work starts."
           }
         },
         {
@@ -98,7 +98,7 @@
           "name": "Where will my business show up?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Everywhere customers search before they call: Google Search and Maps, Apple Maps, Bing, Yelp, Nextdoor and social media. Your name, hours and phone number are corrected so they match on every one, and the higher packages add social posting and a website upgrade."
+            "text": "Everywhere customers search before they call: Google Search and Maps, Apple Maps, Bing, Yelp and Nextdoor. Your name, hours and phone number are corrected so they match on every one, and the higher packages add AI answer visibility and a website upgrade."
           }
         },
         {

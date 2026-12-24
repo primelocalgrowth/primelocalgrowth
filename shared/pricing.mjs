@@ -10,7 +10,7 @@
  * 2026-11-01: repriced for an automated, low-touch model run by a small
  * agency (market check: GBP management $125-$600/month, map-pack programs
  * $800-$1,200).
- * 2026-12-19 (board): Google $397, Google + Social $597, Full Growth from
+ * 2026-12-19 (board): Google $397, Google + Growth & AI Visibility $597, Full Growth from
  * $997 per month. $297 Sprint is off-menu, a warm fallback only.
  */
 
@@ -45,8 +45,8 @@ export const TIERS = [
   },
   {
     id: 'growth',
-    name: 'Google + Social',
-    fullName: 'Google + Social',
+    name: 'Google + Growth & AI Visibility',
+    fullName: 'Google + Growth & AI Visibility',
     price: 597,
     cadence: 'month',
     stripeMin: 560,
@@ -93,7 +93,7 @@ export const fullLabel = (tier) =>
  * packages without prices (Adam's call); TIERS above still drive Stripe mapping.
  */
 export const costAnswer = () =>
-  'Prime Local Growth has three monthly packages: Google; Google + Social; and Full Growth, which adds a website upgrade and analytics. ' +
+  'Prime Local Growth has three monthly packages: Google; Google + Growth & AI Visibility; and Full Growth, which adds a website upgrade and analytics. ' +
   'Every package is month to month, with no setup fee and no contract. ' +
   'Your free audit shows which package fits, and you get the price in writing before any work starts.';
 

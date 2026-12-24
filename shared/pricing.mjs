@@ -9,8 +9,9 @@
  *
  * 2026-11-01: repriced for an automated, low-touch model run by a small
  * agency (market check: GBP management $125-$600/month, map-pack programs
- * $800-$1,200). Sprint $297, Profile Care $197/month, Growth $497/month,
- * Authority from $997/month. Invoiced by email through Wave; Stripe is backup.
+ * $800-$1,200).
+ * 2026-12-19 (board): Google $397, Google + Social $597, Full Growth from
+ * $997 per month. $297 Sprint is off-menu, a warm fallback only.
  */
 
 /**
@@ -36,25 +37,24 @@ export const TIERS = [
   },
   {
     id: 'care',
-    name: 'Profile Care',
-    fullName: 'Profile Care',
-    price: 197,
+    name: 'Google',
+    fullName: 'Google',
+    price: 397,
     cadence: 'month',
-    stripeMin: 180,
+    stripeMin: 380,
   },
   {
     id: 'growth',
-    name: 'Growth Management',
-    fullName: 'Growth Management',
-    price: 497,
+    name: 'Google + Social',
+    fullName: 'Google + Social',
+    price: 597,
     cadence: 'month',
-    from: true,
-    stripeMin: 450,
+    stripeMin: 560,
   },
   {
     id: 'authority',
-    name: 'Authority + AI Visibility',
-    fullName: 'Authority + AI Visibility',
+    name: 'Full Growth',
+    fullName: 'Full Growth',
     price: 997,
     cadence: 'month',
     from: true,
@@ -66,7 +66,7 @@ export const TIERS = [
 export const RETIRED_TIERS = ['Visibility Management'];
 
 /** Floor for any new recurring engagement. */
-export const RECURRING_FLOOR = 197;
+export const RECURRING_FLOOR = 397;
 
 export const byId = (id) => {
   const tier = TIERS.find((t) => t.id === id);

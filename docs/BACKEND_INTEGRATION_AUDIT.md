@@ -77,7 +77,6 @@ Verify these production variable names in the actual Prime Local Growth Vercel p
 - `MASTER_APPS_SCRIPT_WEBHOOK_URL` - optional audit document generator
 - `BEEHIIV_API_KEY` and `BEEHIIV_PUBLICATION_ID` - optional newsletter/opt-in marketing
 - `STRIPE_WEBHOOK_SECRET` - only if Stripe webhook onboarding is used
-- `STRIPE_SECRET_KEY` and `STRIPE_GEO_PRICE_ID` - only if the private GEO Checkout creator is used
 
 Verify these Script Properties in the audit-generator Apps Script project:
 

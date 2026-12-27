@@ -311,9 +311,6 @@
     "api/stripe-webhook.js": {
       "maxDuration": 30
     },
-    "api/create-geo-checkout.js": {
-      "maxDuration": 10
-    },
     "api/reviews.js": {
       "maxDuration": 10
     },

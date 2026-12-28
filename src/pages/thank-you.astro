@@ -10,5 +10,6 @@ import body from '../content-html/thank-you.html?raw';
   ogDescription="Your free local visibility audit request has been received."
   scripts={["site-interactions","exit-intent"]}
 >
+  <meta slot="head" name="robots" content="noindex, nofollow">
   <Fragment set:html={renderPrices(body)} />
 </Base>

@@ -1,6 +1,6 @@
 # Website Integration Setup Guide
 
-> **Current architecture (July 2026):** Google Sheets is the required lead record, Resend is for transactional email, and Beehiiv is only for the dedicated newsletter form or an optional marketing checkbox. Paying clients and ordinary audit leads must not be added to Beehiiv automatically. `MASTER_APPS_SCRIPT_WEBHOOK_URL` is optional and should exist only for audit-document generation. This boundary supersedes any older instructions below that connect every form directly to Beehiiv.
+> **Current architecture (July 2026):** Google Sheets is the required lead record, Resend is for transactional email, and Beehiiv is only for the dedicated newsletter form or an optional marketing checkbox. Paying clients and ordinary audit leads must not be added to Beehiiv automatically. The Apps Script source and deploy steps are in `ops/apps-script/README.md`; do not create a new project. This boundary supersedes any older instructions below that connect every form directly to Beehiiv.
 
 Your website uses **Google Sheets** for lead records, **Resend** for transactional messages, and **Beehiiv** for explicit newsletter/marketing opt-ins.
 
@@ -64,7 +64,7 @@ This is the **recommended path** for Google Sheets integration (no service accou
 
 1. Go to [Google Apps Script](https://script.google.com)
 2. Create a **New Project**
-3. Copy the entire code from: `/path/to/google-apps-script/sheets-webhook.gs`
+3. Copy the code from `ops/apps-script/lead-database/` (see `ops/apps-script/README.md`; the production project already exists)
 4. Paste into the Apps Script editor
 5. **Replace** `const SHEET_ID = "YOUR_SHEET_ID"` with your actual Google Sheet ID:
    - Open your sheet at: `https://docs.google.com/spreadsheets/d/SHEET_ID/edit`

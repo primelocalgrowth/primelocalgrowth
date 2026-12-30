@@ -22,7 +22,7 @@ Audit date: 2026-07-12
 2. Honeypot submissions stop without reaching any vendor.
 3. Google Sheets webhook records the lead. This is the required system of record.
 4. Resend sends Adam's alert and the requested transactional confirmation when configured.
-5. The audit-generator Apps Script runs only when `MASTER_APPS_SCRIPT_WEBHOOK_URL` is configured.
+5. The site emails the automatic audit (`lib/audit-report.js`) when `GOOGLE_PLACES_API_KEY` is configured. The separate audit-generator Apps Script is retired.
 6. Beehiiv receives the lead only when the optional marketing checkbox was selected.
 
 ### Newsletter subscriber
@@ -74,29 +74,20 @@ Verify these production variable names in the actual Prime Local Growth Vercel p
 
 - `GOOGLE_SHEETS_WEBHOOK_URL` - required
 - `RESEND_API_KEY` - recommended
-- `MASTER_APPS_SCRIPT_WEBHOOK_URL` - optional audit document generator
+- `GOOGLE_PLACES_API_KEY` - automatic audit email
 - `BEEHIIV_API_KEY` and `BEEHIIV_PUBLICATION_ID` - optional newsletter/opt-in marketing
 - `STRIPE_WEBHOOK_SECRET` - only if Stripe webhook onboarding is used
-
-Verify these Script Properties in the audit-generator Apps Script project:
-
-- `GOOGLE_PLACES_API_KEY`
-- `PLG_SPREADSHEET_ID`
 
 ## Google-side acceptance checklist
 
 1. Locate the deployment URL matching `GOOGLE_SHEETS_WEBHOOK_URL`.
-2. Confirm its `doPost(e)` accepts both a new-lead payload and `action: update_status`.
+2. Confirm its `doPost(e)` accepts both a new-lead payload and `action: record_payment`.
 3. Confirm it returns JSON with `success: true` only after the sheet write succeeds.
 4. Confirm duplicate submissions are upserted by normalized email instead of appended blindly.
 5. Confirm concurrent writes use `LockService` around row/header mutation.
-6. Locate the deployment matching `MASTER_APPS_SCRIPT_WEBHOOK_URL`.
-7. If it only duplicates the lead write, retire it. If it creates the audit document, keep it separate and document that single responsibility.
-8. Confirm the audit deployment uses `enrichAuditLeadWithPlaces`, document template tokens, and `updateLeadPlacesByEmail`.
-9. Set `GOOGLE_PLACES_API_KEY` and `PLG_SPREADSHEET_ID` in Script Properties; do not hardcode either in source.
-10. Use versioned production deployments and inspect recent Executions for failures before an end-to-end test.
-11. Map `marketing_consent` to a dedicated `Marketing Consent` column.
-12. Add the current paying customer to `Clients` so the backend reflects the actual business.
+6. Use versioned production deployments and inspect recent Executions for failures before an end-to-end test.
+7. Map `marketing_consent` to a dedicated `Marketing Consent` column.
+8. Add the current paying customer to `Clients` so the backend reflects the actual business.
 
 ## End-to-end acceptance test
 

@@ -22,13 +22,12 @@ try {
   process.env.GOOGLE_SHEETS_WEBHOOK_URL = 'https://fixture.invalid/sheets';
   process.env.STRIPE_WEBHOOK_SECRET = 'local-test-secret';
   delete process.env.RESEND_API_KEY;
-  delete process.env.MASTER_APPS_SCRIPT_WEBHOOK_URL;
   delete process.env.BEEHIIV_API_KEY;
   let index = 0;
   for (const body of ['<html>login</html>', '{}', 'null', '{"success":false}', '']) {
     mock(body);
     const res = recorder();
-    await submit({ method: 'POST', headers: { 'x-forwarded-for': `198.51.100.${++index}` }, body: { email: 'fixture@example.com', businessName: 'Fixture Plumbing' } }, res);
+    await submit({ method: 'POST', headers: { 'x-forwarded-for': `198.51.100.${++index}` }, body: { pagePath: '/contact', email: 'fixture@example.com', businessName: 'Fixture Plumbing' } }, res);
     assert.equal(res.statusCode, 502, `Lead capture must reject ${body || 'empty body'}`);
     assert.equal((await payment('paid')).statusCode, 500, 'Unacknowledged activation must be retryable');
   }
@@ -42,18 +41,18 @@ try {
   assert.equal(JSON.parse(calls[0].options.body).productId, '');
   mock('{"success":true}');
   const blank = recorder();
-  await submit({ method: 'POST', headers: { 'x-forwarded-for': '198.51.100.99' }, body: { email: 'fixture@example.com', businessName: '   ' } }, blank);
+  await submit({ method: 'POST', headers: { 'x-forwarded-for': '198.51.100.99' }, body: { pagePath: '/contact', email: 'fixture@example.com', businessName: '   ' } }, blank);
   assert.equal(blank.statusCode, 400);
   assert.equal(calls.length, 0);
   process.env.RESEND_API_KEY = 'fixture-key';
   delete process.env.GOOGLE_SHEETS_WEBHOOK_URL;
   mock('{}');
   const rejectedNotification = recorder();
-  await submit({ method: 'POST', headers: { 'x-forwarded-for': '198.51.100.100' }, body: { email: 'fixture@example.com', businessName: 'Fixture Plumbing' } }, rejectedNotification);
+  await submit({ method: 'POST', headers: { 'x-forwarded-for': '198.51.100.100' }, body: { pagePath: '/contact', email: 'fixture@example.com', businessName: 'Fixture Plumbing' } }, rejectedNotification);
   assert.equal(rejectedNotification.statusCode, 502, 'Unacknowledged notification is not recoverable capture');
   mock('{"id":"fixture-message"}');
   const notificationCapture = recorder();
-  await submit({ method: 'POST', headers: { 'x-forwarded-for': '198.51.100.101' }, body: { email: 'fixture@example.com', businessName: 'Fixture Plumbing' } }, notificationCapture);
+  await submit({ method: 'POST', headers: { 'x-forwarded-for': '198.51.100.101' }, body: { pagePath: '/contact', email: 'fixture@example.com', businessName: 'Fixture Plumbing' } }, notificationCapture);
   assert.equal(notificationCapture.statusCode, 200, 'Acknowledged Adam notification preserves a lead when Sheets is unavailable');
   assert.equal(notificationCapture.body.capture.degraded, true, 'Email-only capture is visibly degraded');
   assert.equal(notificationCapture.body.capture.channels.sheets, 'not_configured');
@@ -62,7 +61,7 @@ try {
   mock('{"success":true}');
   const mapped = recorder();
   await submit({ method: 'POST', headers: { 'x-forwarded-for': '198.51.100.102' }, body: {
-    email: 'mapped@example.com', businessName: 'Mapped Plumbing', source: 'referral', marketingConsent: true,
+    pagePath: '/contact', email: 'mapped@example.com', businessName: 'Mapped Plumbing', source: 'referral', marketingConsent: true,
     businessType: 'plumber', mainService: 'Emergency plumbing'
   } }, mapped);
   assert.equal(mapped.statusCode, 200);

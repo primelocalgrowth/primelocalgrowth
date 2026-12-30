@@ -1,6 +1,6 @@
 /**
  * Vercel Serverless Function - Enhanced Form Handler
- * Handles: Google Sheets lead capture + Apps Script audit + transactional email.
+ * Handles: Google Sheets lead capture + automatic audit email + transactional email.
  * Beehiiv is used only when the lead separately opts in to marketing.
  */
 import { notifyAdamOfLead, sendLeadAutoReply } from '../lib/email.js';
@@ -254,10 +254,6 @@ async function runFollowUpIntegrations(lead) {
     tasks.push(runOptionalTask('Lead auto-reply email', () => sendLeadAutoReply(lead)));
   }
 
-  if (process.env.MASTER_APPS_SCRIPT_WEBHOOK_URL) {
-    tasks.push(runOptionalTask('Audit generator', () => triggerAuditGenerator(lead)));
-  }
-
   // Finished audit report by email, no human step. Inert until GOOGLE_PLACES_API_KEY is set.
   if (process.env.GOOGLE_PLACES_API_KEY && process.env.RESEND_API_KEY && isAuditRequest(lead)) {
     tasks.push(runOptionalTask('Automated audit report', () => sendAuditReport(lead)));
@@ -279,34 +275,6 @@ async function runOptionalTask(label, task) {
     console.error(`${label} failed:`, err);
     return null;
   }
-}
-
-async function triggerAuditGenerator(lead) {
-  return await postWebhook(process.env.MASTER_APPS_SCRIPT_WEBHOOK_URL, {
-    contactName: lead.name,
-    name: lead.name,
-    firstName: lead.firstName,
-    email: lead.email,
-    phone: lead.phone,
-    businessName: lead.businessName,
-    city: lead.city,
-    businessType: lead.businessType,
-    niche: lead.niche,
-    website: lead.website,
-    mainService: lead.mainService,
-    visibilityConcern: lead.visibilityConcern,
-    situation: lead.situation,
-    pagePath: lead.pagePath,
-    pageUrl: lead.pageUrl,
-    referrer: lead.referrer,
-    attribution: lead.attribution,
-    submittedAt: lead.timestamp,
-    timestamp: lead.timestamp,
-    source: lead.source || 'Website',
-    leadSource: lead.source,
-    auditType: /ai-visibility/.test(lead.source || '') ? 'ai-visibility' : 'gbp',
-    submissionId: lead.submissionId
-  }, 'Audit generator');
 }
 
 async function appendToGoogleSheets(lead) {

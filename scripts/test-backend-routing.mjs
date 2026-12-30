@@ -32,7 +32,6 @@ try {
   process.env.BEEHIIV_API_KEY = 'test-key';
   process.env.BEEHIIV_PUBLICATION_ID = 'test-publication';
   delete process.env.RESEND_API_KEY;
-  delete process.env.MASTER_APPS_SCRIPT_WEBHOOK_URL;
 
   const calls = [];
   globalThis.fetch = async (url, options = {}) => {

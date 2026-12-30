@@ -36,7 +36,7 @@ const siteForm = read('public/site-form.js');
 const privacyPage = read('public/privacy.html');
 const vercelConfig = read('vercel.json');
 const envExample = read('.env.example');
-const placesModule = read('google-apps-script/places-audit-enrichment.gs');
+const leadScript = read('ops/apps-script/lead-database/Code.js') + read('ops/apps-script/lead-database/PaymentWorkflow.js');
 const publicFiles = walk('public').filter(file => /\.(html|js|css)$/i.test(file));
 const publicText = publicFiles.map(file => read(file)).join('\n');
 const retiredDeliveryPath = '/api/' + 'blue' + 'print-delivery';
@@ -68,11 +68,8 @@ addCheck(
 );
 
 addCheck(
-  'Submit handler sends audit-generator fields',
-  submitForm.includes('triggerAuditGenerator') &&
-    submitForm.includes('visibilityConcern') &&
-    submitForm.includes('submittedAt') &&
-    submitForm.includes('businessName')
+  'Submit handler sends the automatic audit and no longer calls the retired audit script',
+  submitForm.includes('sendAuditReport(lead)') && !submitForm.includes('MASTER_APPS_SCRIPT_WEBHOOK_URL')
 );
 
 addCheck(
@@ -138,25 +135,13 @@ addCheck(
 );
 
 addCheck(
-  '.env.example documents required automation webhook variables',
-  envExample.includes('GOOGLE_SHEETS_WEBHOOK_URL') &&
-    envExample.includes('MASTER_APPS_SCRIPT_WEBHOOK_URL')
+  '.env.example documents the lead database webhook',
+  envExample.includes('GOOGLE_SHEETS_WEBHOOK_URL')
 );
 
 addCheck(
-  'Places audit enrichment uses protected server-side key and explicit field mask',
-  placesModule.includes('GOOGLE_PLACES_API_KEY') &&
-    placesModule.includes('PLG_SPREADSHEET_ID') &&
-    placesModule.includes('X-Goog-FieldMask') &&
-    !placesModule.includes('X-Goog-FieldMask": "*"') &&
-    !placesModule.includes('1VQUrCVsn97iGlO_lQoK_HHDQqneKDgPN7udZRJWRW-U')
-);
-
-addCheck(
-  'Places enrichment includes caching and competitor comparison',
-  placesModule.includes('CacheService.getScriptCache') &&
-    placesModule.includes('chooseTopCompetitor') &&
-    placesModule.includes('reviewGap')
+  'Lead database script never sends email',
+  !/sendEmail|MailApp|\.send\(/.test(leadScript)
 );
 
 const failed = checks.filter(check => !check.passed);

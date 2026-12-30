@@ -29,7 +29,7 @@ const context = vm.createContext({ console, Date, JSON, Number, String, Object, 
 });
 vm.runInContext(readFileSync('ops/apps-script/lead-database/Code.js', 'utf8'), context);
 vm.runInContext(readFileSync('ops/apps-script/lead-database/PaymentWorkflow.js', 'utf8'), context);
-vm.runInContext('getPLGSpreadsheet = () => ({}); getOrCreateSheet = () => fixtureSheet;', context);
+vm.runInContext('getPLGSpreadsheet = () => ({}); getOrCreateSheet = () => fixtureSheet; syncLeadFollowUps_ = () => {};', context);
 const base = { paymentId: 'in_fixture1', eventId: 'evt_fixture1', email: 'fixture@example.com', amountPaid: 55000, currency: 'usd' };
 let result = context.processPaymentEvidence(base);
 assert.equal(result.result.reviewRequired, true, 'Amount never establishes scope');
@@ -47,8 +47,6 @@ assert.equal(drafts, 1, 'Daily retries reuse the scope draft');
 context.processPaymentEvidence({ ...approved, paymentId: 'in_renewal', billingReason: 'subscription_cycle' });
 context.runOnboardingSequence();
 assert.equal(drafts, 1, 'Renewals never restart onboarding');
-assert.throws(() => context.sendOnboardingEmail(1, {}), /disabled/);
-assert.throws(() => context.getOnboardingContent(1, {}), /not approved/);
 const content = context.approvedScopeContent_(scope);
 assert.match(content.body, /booking-path fixes/);
 assert.doesNotMatch(content.body, /sprint|5-star|starts today|is live|24 hours/);

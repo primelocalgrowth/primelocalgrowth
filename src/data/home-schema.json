@@ -6,6 +6,13 @@
       "@id": "https://www.primelocalgrowth.com/#business",
       "name": "Prime Local Growth",
       "url": "https://www.primelocalgrowth.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.primelocalgrowth.com/assets/brand/logo/icon-square.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "image": "https://www.primelocalgrowth.com/assets/og-field-report.jpg",
       "telephone": "+12106461436",
       "email": "adam@primelocalgrowth.com",
       "address": {
@@ -15,7 +22,7 @@
         "postalCode": "78108",
         "addressCountry": "US"
       },
-      "description": "Prime Local Growth helps local businesses and growing brands turn attention into calls, bookings, referrals, and opportunities.",
+      "description": "Prime Local Growth helps local service businesses show up first on Google Maps, earn more customer reviews, and turn nearby searches into phone calls.",
       "areaServed": [
         "Cibolo",
         "Schertz",
@@ -39,15 +46,25 @@
         "@id": "https://www.primelocalgrowth.com/#business"
       },
       "serviceType": [
-        "Google Business Profile optimization",
-        "Local SEO",
-        "Review growth",
-        "Local visibility audits"
+        "Google Business Profile management",
+        "Getting found on Google Maps",
+        "Customer review management",
+        "Free Google listing check"
       ],
       "sameAs": [
         "https://www.instagram.com/primelocalgrowth/",
         "https://www.facebook.com/profile.php?id=61590214928002"
       ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.primelocalgrowth.com/#website",
+      "name": "Prime Local Growth",
+      "url": "https://www.primelocalgrowth.com/",
+      "publisher": {
+        "@id": "https://www.primelocalgrowth.com/#business"
+      },
+      "inLanguage": "en-US"
     },
     {
       "@type": "FAQPage",

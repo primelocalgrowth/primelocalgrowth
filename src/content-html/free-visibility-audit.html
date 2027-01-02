@@ -19,6 +19,10 @@
             <p style="margin:10px 0 6px; font-weight:800; color:var(--ink);">"I've been working with Adam for about a month now and I have noticed a huge difference in my business."</p>
             <span style="font-size:13px; color:var(--muted); font-weight:700;">Cibolo barbershop owner · public Google review</span>
           </div>
+          <figure style="margin:20px 0 0;">
+            <img src="/assets/proof-visibility-audit-dashboard.webp" alt="Example anonymized Google listing check showing gaps and local competitors" width="1400" height="900" loading="lazy" style="width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r);">
+            <figcaption style="margin-top:8px;font-size:13px;color:var(--muted);">Anonymized example of the plain-English check we email back.</figcaption>
+          </figure>
         </div>
         <div class="form-card">
           <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
@@ -45,13 +49,19 @@
               <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
               <div class="field"><label for="businessName">Business name</label><input id="businessName" name="businessName" autocomplete="organization" required></div>
               <div class="field"><label for="city">City</label><input id="city" name="city" placeholder="e.g. Cibolo, TX" autocomplete="address-level2" required></div>
-              <div class="field"><label for="mainService">Main service (optional)</label><input id="mainService" name="mainService" placeholder="e.g. AC repair, roofing"></div>
-              <div class="field"><label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
-              <div class="field"><label for="website">Website</label><input id="website" name="website" placeholder="https://"></div>
-              <div class="field"><label for="heardFrom">How did you hear about us? (optional)</label><input id="heardFrom" name="heardFrom" maxlength="120" placeholder="e.g. Facebook group, a friend, Google"></div>
             </div>
+            <details class="optional-fields">
+              <summary>Add optional details (website, service, phone)</summary>
+              <div class="form-grid">
+                <div class="field"><label for="mainService">Main service</label><input id="mainService" name="mainService" placeholder="e.g. AC repair, roofing"></div>
+                <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+                <div class="field"><label for="website">Website</label><input id="website" name="website" placeholder="https://"></div>
+                <div class="field"><label for="heardFrom">How did you hear about us?</label><input id="heardFrom" name="heardFrom" maxlength="120" placeholder="e.g. Facebook group, a friend, Google"></div>
+              </div>
+            </details>
             <input type="hidden" name="businessType" value="local-service">
             <button class="btn btn-primary btn-block" style="margin-top:18px;" type="submit">Get my free audit</button>
+            <p class="form-note">Most shops start well under the cost of one missed job per month. Your exact monthly price arrives in writing after the free check.</p>
             <p class="form-note">No spam. No sales pressure. Findings are sent by email, usually within 24 hours. Add a phone number if you would rather talk or text. By submitting, you agree to receive email communications from Prime Local Growth. <a href="/privacy" style="color:inherit;text-decoration:underline;">Privacy Policy</a></p>
             <div class="form-feedback" role="status" aria-live="polite"></div>
           </form>

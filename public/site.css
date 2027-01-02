@@ -2058,6 +2058,8 @@ h2 { letter-spacing: -0.018em; line-height: 1.05; }
 h3 { font-size: 24px; line-height: 1.2; font-variation-settings: 'opsz' 36; }
 .breadcrumb { display: inline-block; margin-bottom: 10px; }
 .breadcrumb::before { content: "\2190\00a0"; }
+.card.report-plan { border: 0; border-top: 2px solid var(--ink); border-radius: 0; background: transparent; padding: 24px 0 8px; }
+.card.report-plan:hover { border-top-color: var(--amber-text); }
 .optional-fields { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
 .optional-fields summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink-2); }
 .optional-fields[open] summary { margin-bottom: 14px; }
